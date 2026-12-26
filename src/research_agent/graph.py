@@ -5,6 +5,7 @@ from typing import TypedDict
 from dotenv import load_dotenv
 from google import genai
 from langgraph.graph import END, START, StateGraph
+
 from research_agent.rag import search as search_pdf
 
 load_dotenv()
@@ -12,7 +13,7 @@ client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 MODEL = "gemini-3.5-flash-lite"
 
 
-class State(TypedDict):
+class State(TypedDict, total=False):
     question: str
     plan: str
     context: str
@@ -28,7 +29,7 @@ async def planner(state: State):
 async def search(state: State):
     rows = await asyncio.to_thread(search_pdf, state["question"])
     parts = []
-    for page, text, distance in rows:
+    for page, text, _distance in rows:
         parts.append(f"[page {page}] {text}")
     return {"context": "\n\n".join(parts)}
 

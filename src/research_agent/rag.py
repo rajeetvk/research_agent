@@ -35,7 +35,7 @@ def embed(texts: list[str]) -> list[str]:
             ],
             config=types.EmbedContentConfig(output_dimensionality=DIM),
         )
-        vectors += [str(e.values) for e in resp.embeddings]
+        vectors += [str(e.values) for e in resp.embeddings or []]
     return vectors
 
 
@@ -70,7 +70,8 @@ def search(question: str, k: int = 4):
 def is_saved() -> bool:
     with psycopg.connect(DB_URL) as conn:
         # to_regclass gives NULL (None in Python) when the table does not exist
-        return conn.execute("SELECT to_regclass('chunks')").fetchone()[0] is not None
+        row = conn.execute("SELECT to_regclass('chunks')").fetchone()
+        return row is not None and row[0] is not None
 
 
 if __name__ == "__main__":
